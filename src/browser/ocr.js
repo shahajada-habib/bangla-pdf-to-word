@@ -51,6 +51,9 @@ export function makeOcr(pdfjsDoc, { scale = 3, onStatus } = {}) {
             if (prev && !/[।?.!:]$/.test(prev.text)) { prev.text += '।'; prev.runs[0].text += '।'; }
           }
           if (!text) continue;
+          // drop noise read from pictures/ornaments: low confidence or tiny junk
+          const conf = l.confidence ?? 100;
+          if (conf < 45 || (text.replace(/\s/g, '').length < 4 && conf < 75)) continue;
           const h = (l.rowAttributes?.rowHeight || (l.bbox.y1 - l.bbox.y0)) * k;
           const size = Math.max(6, Math.round(h * 0.72 * 2) / 2);
           const bulletM = text.match(/^([•●▪■◦○►▶➢➤✓✔❖◆♦*«»])\s+/);

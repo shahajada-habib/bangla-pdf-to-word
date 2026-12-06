@@ -24,9 +24,11 @@ export async function analyzePdf(bytes, { onProgress = () => {}, ocr = null, ocr
     const visible = pm.glyphs.filter((g) => g.t.trim()).length;
     const bigImage = pm.images.some((im) => (im.x1 - im.x0) * (im.y1 - im.y0) > pm.width * pm.height * 0.25);
     const looksScanned = visible < 20 && (bigImage || pm.glyphs.length === 0);
-    const bnGlyphs = pm.glyphs.filter((g) => !g.logical && /[\u0980-\u09FF]/.test(g.t));
+    const bnGlyphs = pm.glyphs.filter((g) => !g.logical && /[\u0980-\u09FF\uFFFD]/.test(g.t));
     const unreliable = !pm.glyphs.some((g) => g.logical) && bnGlyphs.length > 20 && bnGlyphs.filter((g) => g.unreliable).length / bnGlyphs.length > 0.3;
-    const looksBroken = unreliable || (hasBengali(text) && brokenScore(text) > 0.2);
+    const bnCount = (text.match(/[\u0980-\u09FF]/g) || []).length;
+    const fffd = (text.match(/\uFFFD/g) || []).length;
+    const looksBroken = unreliable || (bnCount > 30 && fffd / bnCount > 0.004) || (hasBengali(text) && brokenScore(text) > 0.2);
     const wanted = looksScanned || looksBroken;
     if (wanted) report.ocrWanted.push(i + 1);
     const needOcr = ocrMode === 'force' || (ocrMode === 'auto' && wanted);

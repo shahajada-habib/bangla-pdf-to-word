@@ -146,6 +146,20 @@ function loadFont(ctx, ref, opts = {}) {
     }
   }
   if (!f.type0 && f.widths.size === 0 && !f.dw) f.dw = 500; // standard-14 fonts without widths
+  // Repair ToUnicode entries polluted with a neighbour's vowel sign (InDesign / HarfBuzz
+  // "first cluster" mappings): ক->"কা" when া has its own glyph, ি-glyph->"নি", ে-glyph->"রে".
+  {
+    const singles = new Set([...f.toUnicode.values()].filter((v) => v.length === 1));
+    for (const [k, v] of f.toUnicode) {
+      let m = v.match(/^([\u0995-\u09B9\u09DC-\u09DF])([\u09BE\u09C0])$/);
+      if (m && singles.has(m[2])) { f.toUnicode.set(k, m[1]); continue; }
+      if (v === '\u09F0\u09CD' || v === '\u09F0') { f.toUnicode.set(k, 'র্' + REPH); continue; } // reph mapped to Assamese ra
+      m = v.match(/^[\u0995-\u09B9\u09DC-\u09DF]\u09BC?([\u09BF\u09C7\u09C8])$/);
+      if (m) f.toUnicode.set(k, m[1]);
+    }
+  }
+  const tuVals = [...f.toUnicode.values()];
+  f.fffdRatio = tuVals.length ? tuVals.filter((v) => v.includes('\uFFFD')).length / tuVals.length : 0;
   // "cluster mode" ToUnicode: one glyph carries a whole syllable (HarfBuzz/Skia style)
   let bn = 0, cl = 0;
   for (const v of f.toUnicode.values()) {
@@ -374,7 +388,8 @@ export function interpretPage(pdfDoc, pageIndex, opts = {}) {
         if (isSpace && !f.bijoy) t = ' ';
         const span = mc.length ? mc.findLast((m) => m.actual != null) : null;
         const dec = f.decoder;
-        const unreliable = !f.bijoy && f.clusterMode && !(dec && dec.hasGsub) && /[\u0980-\u09FF]/.test(t);
+        const noDecoder = !(dec && dec.hasGsub);
+        const unreliable = !f.bijoy && ((noDecoder && (f.clusterMode || f.fffdRatio > 0.04) && /[\u0980-\u09FF\uFFFD]/.test(t)) || t.includes('\uFFFD'));
         glyphs.push({ t, x, y, unreliable, adv: w0 * fm * gs.size * gs.hs * hsc, size: gs.size * vsc, bold: gs.mode === 2 || f.bold,
           bijoy: f.bijoy, symbol: f.symbol, font: f.name, span: span ? span.id : 0 });
         tm = mul([1, 0, 0, 1, tx, 0], tm);
