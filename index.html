@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>বাংলা PDF → Word কনভার্টার</title>
+  <meta name="description" content="ভাঙা ফন্ট ছাড়াই বাংলা PDF থেকে Word (.docx)। ইউনিকোড, বিজয়/SutonnyMJ ও স্ক্যান করা PDF। ফাইল আপনার ব্রাউজারেই থাকে।" />
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>বাংলা PDF <span class="arrow">→</span> Word</h1>
+      <p class="tag">যুক্তাক্ষর, কার আর রেফ ঠিক রেখে কনভার্ট। ফাইল কোথাও আপলোড হয় না, সব কাজ আপনার ব্রাউজারেই।</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="drop" class="drop" tabindex="0">
+      <input id="file" type="file" accept="application/pdf,.pdf" hidden />
+      <div class="drop-inner">
+        <div class="drop-icon" aria-hidden="true">PDF</div>
+        <p class="drop-title">PDF ফাইলটা এখানে ছেড়ে দিন</p>
+        <p class="drop-sub">অথবা <button type="button" id="pick" class="link">ফাইল বাছাই করুন</button></p>
+      </div>
+    </section>
+
+    <details class="opts" open>
+      <summary>সেটিংস</summary>
+      <div class="grid">
+        <label>Word-এর ফন্ট
+          <select id="font">
+            <option value="Nirmala UI">Nirmala UI (Windows-এ আগে থেকেই থাকে)</option>
+            <option value="Vrinda">Vrinda</option>
+            <option value="SolaimanLipi">SolaimanLipi</option>
+            <option value="Kalpurush">Kalpurush</option>
+            <option value="Noto Sans Bengali">Noto Sans Bengali</option>
+            <option value="Hind Siliguri">Hind Siliguri</option>
+          </select>
+        </label>
+        <label>OCR (স্ক্যান করা পেজের জন্য)
+          <select id="ocr">
+            <option value="auto">দরকার হলে নিজে থেকে</option>
+            <option value="force">সব পেজ OCR করো</option>
+            <option value="off">OCR বন্ধ</option>
+          </select>
+        </label>
+        <label>লাইন স্পেসিং
+          <select id="spacing">
+            <option value="1">১.০</option>
+            <option value="1.15" selected>১.১৫</option>
+            <option value="1.5">১.৫</option>
+            <option value="2">২.০</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="images" checked /> ছবিগুলোও রাখো</label>
+        <label class="check"><input type="checkbox" id="pagenum" checked /> পেজ নম্বর দাও</label>
+      </div>
+    </details>
+
+    <section id="status" class="status" hidden>
+      <div class="file-line"><strong id="fname"></strong><span id="fmeta"></span></div>
+      <div class="bar"><div id="barfill"></div></div>
+      <p id="stage" class="stage"></p>
+    </section>
+
+    <section id="result" class="result" hidden>
+      <div class="actions">
+        <button id="download" class="primary">Word (.docx) ডাউনলোড</button>
+        <button id="copy" class="ghost">লেখা কপি করুন</button>
+        <button id="again" class="ghost">আরেকটা ফাইল</button>
+      </div>
+      <div id="report" class="report"></div>
+      <div id="fontfix" class="fontfix" hidden></div>
+      <h2 class="ph">প্রিভিউ</h2>
+      <article id="preview" class="preview" lang="bn"></article>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p>ইউনিকোড ফন্ট (Nirmala, Kalpurush, SolaimanLipi, Likhan…), বিজয়/SutonnyMJ আর স্ক্যান করা PDF সাপোর্ট করে। স্ক্যান করা পেজ OCR হয়, তাই সেখানে কিছু ভুল থাকতে পারে।</p>
+  </footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

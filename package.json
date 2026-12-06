@@ -1,0 +1,28 @@
+{
+  "name": "bangla-pdf-to-word",
+  "version": "1.0.0",
+  "description": "Bangla PDF to Word converter that keeps Bengali text intact (Unicode, Bijoy, OCR). Runs fully in the browser.",
+  "scripts": {
+    "assets": "node scripts/copy-ocr-assets.mjs",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && vite build",
+    "preview": "vite preview",
+    "test": "node test/run-tests.mjs"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@tesseract.js-data/ben": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "bijoy2unicode": "^1.0.2",
+    "docx": "^9.16.1",
+    "fontkit": "^3.0.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  },
+  "type": "module",
+  "private": true
+}
